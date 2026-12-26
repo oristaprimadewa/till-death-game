@@ -82,7 +82,7 @@ function adA1(){const J=()=>{const L=LT(),q=H>W?1:.66,k=H>W?1:W/300;return[[-6,L
   if(a.aktif){const p=a.titik(a.maju_),z=(t*1.1)%1,e=a.titik(Math.min(1,a.maju_+.26*z));g.fillStyle='#fff';g.fillRect(Math.round(p[0])-2,Math.round(p[1])-2,5,5);g.globalAlpha=1-z;g.fillStyle='#c9fbff';for(const[x,y]of[[0,-5],[-4,-1],[4,-1],[0,3]])g.fillRect(Math.round(e[0]+x)-1,Math.round(e[1]+y)-1,3,3);g.globalAlpha=1}
   if(!a.nyala&&Math.random()<.12)pt.push(debu())}};return a}
 const rndm=(a,b)=>a+Math.random()*(b-a),debu=()=>({x:rndm(0,W),y:rndm(0,LT()),vx:rndm(3,8),vy:rndm(-2,3),h:4,w:'#fff0c8',s:1}),kelopak=()=>({x:rndm(-20,W),y:-4,vx:rndm(4,12),vy:rndm(16,28),h:16,w:Math.random()<.5?'#f4e6dc':'#d8646c',s:2,p:1,goyang:rndm(1,7)});
-const lumpur=(x,y)=>{g.fillStyle='#6b4630';g.fillRect(Math.round(x-6),y-94,3,2);g.fillRect(Math.round(x-5),y-92,2,2)};
+const lumpur=(x,y)=>{g.fillStyle='#6b4630';g.fillRect(Math.round(x-3),y-91,3,2);g.fillRect(Math.round(x-2),y-89,2,1)};
 function adA2(){const m0=t,a={lari:1,gambar(dt){const u=jp((t-m0)/3.1),e=hl(u);if(u>=1)a.lari=0;const L=LT(),cam=(1-e)*190,wx=W*.33-cam*0+(1-e)*-60,mx=TW(W*.78,W*.33+38,e);halaman(cam);sprite('mancur',W*1.02-cam*.0+(1-e)*120,L+12,{nafas:0,lebih:1});if(Math.random()<.25)pt.push(kelopak());for(const[n,x,f]of[['t1',.06,0],['t4',1.0,1]])orang(n+'angkat',W*x+(1-e)*(x<.5?-90:120),L-3,{f});
   orang('wdiri',wx,L+34);const p=a.pipi?jp((t-a.pipi)/.5):0;if(a.lari){const i=Math.floor((t-m0)*8.5)%6,l=Math.abs(Math.sin((t-m0)*13))*3;bayang(mx,L+34,16);sprite('mlari'+i,mx,L+34-l,{lebih:1})}else{orang(p>0&&t-a.pipi<1.5?'mpipi':'mdiri',W*.33+38,L+34);if(a.pipi&&t-a.pipi>.7)lumpur(W*.33+38,L+34)}
   gTitik()}};return a}
