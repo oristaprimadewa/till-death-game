@@ -34,7 +34,7 @@ var dari=(k,d)=>G.ev[k]&&G.t-G.ev[k]>=d,alih=a=>a[acak()*a.length|0];
 var biaya=j=>j==='root'&&G.air<20&&!G.b.some(b=>b.j==='root')?[0,0,0]:HARGA[(j==='root'||j==='womb')&&G.b.some(b=>b.j===j)?j+'2':j],cukup=h=>BAHAN.every((k,i)=>G[k]>=h[i]),bayar=h=>BAHAN.forEach((k,i)=>G[k]-=h[i]),hargaTeks=h=>BAHAN.map((k,i)=>h[i]?h[i]+' '+NB_[k]:'').filter(Boolean).join(', ')||'Free';
 // ---- gerak ----
 var dalam=(x,y)=>x>BT.x0&&x<BT.x1&&y>BT.y0&&y<BT.y1;
-function dorong(o,r=.4){const x=RX(o.y);if(o.x<x+4)o.x+=(x+4-o.x)*.5;if(o.k!=='grub'&&o.k!=='hush'&&!(o.tembus>0))for(const b of G.batu){const dx=o.x-b[0],dy=o.y-b[1],R=b[2]+r,d=dx*dx+dy*dy;if(d<R*R&&d>1e-4){const h=Math.sqrt(d),q=(R-h)/h;o.x+=dx*q*.6-dy*q*.45;o.y+=dy*q*.6+dx*q*.45}}o.x=Math.max(-45.9,Math.min(45.9,o.x));o.y=Math.max(-43.9,Math.min(43.9,o.y))}
+function dorong(o,r=.4){const x=RX(o.y);const tp=x+(o===G.wade?3.1:4);if(o.x<tp)o.x+=(tp-o.x)*.5;if(o.k!=='grub'&&o.k!=='hush'&&!(o.tembus>0))for(const b of G.batu){const dx=o.x-b[0],dy=o.y-b[1],R=b[2]+r,d=dx*dx+dy*dy;if(d<R*R&&d>1e-4){const h=Math.sqrt(d),q=(R-h)/h;o.x+=dx*q*.6-dy*q*.45;o.y+=dy*q*.6+dx*q*.45}}o.x=Math.max(-45.9,Math.min(45.9,o.x));o.y=Math.max(-43.9,Math.min(43.9,o.y))}
 function jalan(o,x,y,s,dt,dekat=.3){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<dekat){o.jl=0;return 1}const q=Math.min(1,s*dt/d),ax=o.x,ay=o.y;o.x+=dx*q;o.y+=dy*q;dorong(o);
  if(dalam(ax,ay)!==dalam(o.x,o.y)&&!(Math.abs(o.x-BT.gx)<BT.gw&&Math.abs(o.y-BT.gy)<1.5&&(o.raja||G.gerbang.hp<=0))){o.x=ax;o.y=ay}
  if(o!==G.wade){if(o.tembus>0)o.tembus-=dt;else if(Math.hypot(o.x-ax,o.y-ay)<s*dt*.4){o.mc=(o.mc||0)+dt;if(o.mc>.7){o.mc=0;o.tembus=1.5}}else o.mc=0}hadap(o,o.x+dx,o.y+dy,dt);o.jl=1;o.f=(o.f+dt*s*({grub:.7,hush:.28,kayang:.32,gumpal:.32,ripper2:.30,hound:.26}[o.k]||.42))%1;return 0}
@@ -47,7 +47,7 @@ function susunPetak(H){const P=[];for(let q=-2;q<3;q++)for(let r=-2;r<3;r++){con
 var diPetak=i=>G.b.find(b=>b.sl===i);
 // ---- perintah pemain ----
 var SIM={
- jalanKe(x,y){G.wade.tx=x;G.wade.ty=y;G.wade.ada=1;sekali('gerak')},
+ jalanKe(x,y){G.wade.jalur=null;G.wade.tx=x;G.wade.ty=y;G.wade.ada=1;sekali('gerak')},
  tanam(i){if(G.heart||!G.titik)return 0;G.mau=i;const T=TITIK[i];this.jalanKe(T.x+2.6,T.y-2.2);sekali('pilihtitik',()=>ngomong(G.wade,TEKS.pilih));return 1},
  bisa(j,i){const p=G.petak&&G.petak[i];if(!G.heart)return'Plant the Heart first';if(!p||p.s==='mati')return'Nothing can grow here';if(diPetak(i))return'This spot is taken';if(j==='root'&&p.s!=='sungai')return'A Root must touch the river';if(j!=='root'&&p.s==='sungai')return'Only a Root can drink here';if(p.n===2&&G.lv<2&&j!=='thorn'&&j!=='wall'&&j!=='root')return'The Heart must grow first';return''},
  boleh(j){const n=G.b.filter(b=>b.j===j).length;if(n>=MAXN[j])return'You have enough of these';if(j==='womb'&&!Object.keys(G.gen).length)return'You have no gene yet';if(j==='womb'&&n&&!G.gen.ripper)return'One Womb is enough for now';if((j==='thorn'||j==='wall')&&!G.ev.panengrave&&G.tulang<HARGA[j][2])return'You need Bone';return''},
@@ -151,11 +151,12 @@ function maju(dt){if(G.kartu||G.kalah||G.tamat)return;G.t+=dt;const w=G.wade,h=G
  if(G.t>1.2)sekali('a1',()=>ngomong(h,TEKS.bangun));if(dari('gerak',2.5)||G.t>16)sekali('a2',()=>ngomong(h,TEKS.air));
  if(w.y<-28&&G.ev.a1)for(const q of[[-14,-39.6],[-6.4,-34.6],[-1.2,-31.2],[5.2,-28.6]])if(Math.hypot(w.x-q[0],w.y-q[1])<5)sekali('a3',()=>ngomong(w,TEKS.saluran,.4));
  if(!G.titik&&w.x-RX(w.y)<15)sekali('a4',()=>{G.titik=1;for(const T of TITIK)buka(T.x,T.y,7);ngomong(h,TEKS.titik)});
- if(w.ada){if(jalan(w,w.tx,w.ty,4.1,dt)||(w.macet=(w.macet||0)*.97+(Math.hypot(w.x-(w.lx??-99),w.y-(w.ly??0))<.4*dt?dt*3:0))>.9){w.ada=0;w.jl=0;w.macet=0}w.lx=w.x;w.ly=w.y}
+ // Wade jalan lurus; kalau mentok, baru cari jalan muter sekali
+ if(w.ada){const sampai=w.jalur?ikuti(w,4.1,dt):jalan(w,w.tx,w.ty,4.1,dt);w.macet=(w.macet||0)*.97+(Math.hypot(w.x-(w.lx??-99),w.y-(w.ly??0))<.4*dt?dt*3:0);if(sampai||w.macet>.9){const P=!sampai&&!w.jalur&&Math.hypot(w.x-w.tx,w.y-w.ty)>2?rintis(w,[w.tx,w.ty]):null;w.macet=0;if(P&&P.length>1)w.jalur=P;else{w.ada=0;w.jl=0;w.jalur=null}}w.lx=w.x;w.ly=w.y}
  {const d=J(h,w);if(d>2.4||h.ikut){h.ikut=d>1.7;if(h.ikut)jalan(h,w.x+1.1,w.y+.7,Math.min(5.2,2.6+d*.5),dt,.4);else h.jl=0}else h.jl=0}
  if((G.tb=(G.tb||0)-dt)<=0){G.tb=.25;buka(w.x,w.y,8.5)}
  if(G.mau!==undefined&&!G.heart){const T=TITIK[G.mau];if(J(w,T)<(G.dekat?9.5:4.6)){w.ada=0;w.jl=0;G.heart={x:T.x,y:T.y,r:0,lahir:G.t,hp:600,mhp:600};G.petak=susunPetak(G.heart);G.batu.push([T.x,T.y,2.3,'heart']);G.mdv++;G.percik.push([T.x,T.y,0]);bunyi('heart',T.x,T.y);sekali('heart');buka(T.x,T.y,12);G.tentara.x=T.x+6;G.tentara.y=T.y}}
- if(G.mau!==undefined&&!G.heart&&!w.ada){if(J(w,TITIK[G.mau])<9)G.dekat=1;else if((w.ulang=(w.ulang||0)+1)<5){w.tembus=4;w.ada=1}else{w.ulang=0;G.mau=undefined}}if(w.tembus>0)w.tembus-=dt;
+ if(G.mau!==undefined&&!G.heart&&!w.ada){if(J(w,TITIK[G.mau])<9)G.dekat=1;else if((w.ulang=(w.ulang||0)+1)<5){w.tembus=4;w.ada=1;w.jalur=null}else{w.ulang=0;G.mau=undefined}}if(w.tembus>0)w.tembus-=dt;
  const H=G.heart,R=G.lv>1?14:10.5;if(H&&H.r<R){H.r=Math.min(R,H.r+dt*1.35);tulis(G.jamur,H.x,H.y,H.r,4,.5)}
  if(dari('heart',6))sekali('tab',()=>{G.tab=1;ngomong(h,TEKS.tab)});if(dari('tab',5))sekali('pipa',()=>ngomong(w,TEKS.pipa));if(dari('a2',8)&&!G.ev.a3&&!G.antre.length){if(!G.ev.sekop)sekali('sembilan',()=>ngomong(h,TEKS.sembilan))}if(G.ev.a1&&!G.titik&&Math.hypot(w.x-.4,w.y+34.2)<3.4)sekali('sekop',()=>{const q=G.ev.sembilan?[]:TEKS.sembilan;sekali('sembilan');ngomong(w,[...q,...TEKS.sekop])});
  alir(dt);infeksi(dt);serpihan(dt);
