@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Till Death: Phone Test</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#07090d;color:#e9e4da;font:500 15px/1.3 "Chakra Petch",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;left:0;top:0;display:block}
+button{font:600 15px "Chakra Petch",system-ui,sans-serif;color:#f2ece0;background:#241316;border:1px solid #6b2a2a;border-radius:4px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+button:active{background:#4a1b1d}button:focus-visible{outline:2px solid #7fdcff}button:disabled{opacity:.45}
+
+canvas{image-rendering:pixelated}[hidden]{display:none!important}
+#hud{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600;font-size:17px;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}#gl{flex:1}#bb{display:flex;gap:8px;pointer-events:auto}#bb button{text-shadow:none}
+#over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#050608b8;text-align:center;padding:20px;overflow:auto}#over h1{margin:0;font-size:40px;line-height:1;font-weight:700;color:#f3e9dc}#over p{margin:0;max-width:25em;font-size:17px;color:#e3d9cc}
+#go,#cp{min-width:160px;background:#7c2220;border-color:#c14b3e;font-size:17px}.b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}table{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}th,td{padding:4px 16px;text-align:right}th{font-weight:600;color:#bfb3a6}
+@media(max-height:430px){#over{gap:8px;padding:10px}#over h1{font-size:28px}th,td{padding:1px 16px}}
+</style></head><body><canvas id="cv"></canvas>
+<div id="hud" hidden><span id="gl"></span><span id="fp"></span><span id="bb" hidden><button id="le">Fewer</button><button id="mo">More</button><button id="dn">Back</button></span></div>
+<div id="over"><h1>Till Death</h1><p id="ot">Loading</p><table id="tb" hidden></table><div class="b"><button id="cp" hidden>Copy result</button><button id="go" hidden>Start test</button><button id="lk" hidden>Look around</button></div></div>
+<script>window.V=1798302374</script><script src="atlas.js?v=1798302374"></script><script src="sim.js?v=1798302374"></script><script src="view.js?v=1798302374"></script></body></html>
