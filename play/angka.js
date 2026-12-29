@@ -5,7 +5,7 @@ var N={isi:60,naik:{muat:50,harga:[20,50],besar:{ripper:1}},  // isi = muat guda
  gabung:.1,                        // Combine: tiap aliran tambahan bikin semuanya segini lebih deras
  alir:[0,.16,.28,.5,.76,1.04],     // batang tiap cairan di kartu orang (1-5) = cairan itu per detik
  kuat:[0,8,17,32,48,66],          // bintang Host = kekuatan Hound
- telur:{harga:{hound:9,ripper:26},lama:{hound:6,ripper:10},muat:6,ingat:3,jadi:[1,1,1,2,2,3],laju:[1,1,1,1,1.3,1.6]},   // cairan per jenis, detik, telur yang bisa nunggu, ingetin kalau segini nganggur. Seed orang yang nyambung ke Womb: jadi = telur sekali jadi, laju = Womb kerjanya secepat ini
+ telur:{pesan:12,ganti:6,harga:{hound:9,ripper:26},lama:{hound:6,ripper:10},muat:6,ingat:3,jadi:[1,1,1,2,2,3],laju:[1,1,1,1,1.3,1.6]},   // cairan per jenis, detik, telur yang bisa nunggu, ingetin kalau segini nganggur. Seed orang yang nyambung ke Womb: jadi = telur sekali jadi, laju = Womb kerjanya secepat ini
  ranjang:4,                        // tempat tidur tiap Nest
  target:300,pekerja:3,hargaPekerja:22,lamaPekerja:14,bangun:4,
  bagus:{mulai:12,jeda:65,tinggal:150,urut:[3,4,3,4,4]}, // orang bintang 3-4: dijamin datang, dihitung dari Hound pertama
