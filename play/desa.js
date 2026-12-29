@@ -16,8 +16,9 @@ Object.assign(SIM,{
  bayang(){const e=this.bolehBayang();if(e)return e;const h=G.hush;G.bay={x:h.x,y:h.y-.3,a:h.a,t:N.bayang.lama,um:0,tx:h.x,ty:h.y-.3,tb:0};h.jl=0;h.kl=0;G.percik.push([h.x,h.y,.2]);bunyi('hush',h.x,h.y);sekali('scout1',()=>bicara(h,TP.scout));return''},
  pulangBayang(){const b=G.bay;if(!b)return;G.bay=null;G.bayJ=N.bayang.jeda}});
 var bayangKe=()=>{const b=G.bay||G.hush,L=Object.keys(DESA).filter(id=>!G.tahu[id]).map(id=>DESA[id]);return L.length?L.reduce((p,q)=>J(q,b)<J(p,b)?q:p):null};
-function gerakBayang(dt){if(G.bayJ>0)G.bayJ=Math.max(0,G.bayJ-dt);const b=G.bay;if(!b)return;b.um+=dt;if((b.t-=dt)<=0)return SIM.pulangBayang();
- const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);if(d>.15){const v=Math.min(d,N.bayang.s*Math.min(1,.25+d/4)*dt)/d;b.x=Math.max(3-OX,Math.min(XB-3,b.x+dx*v));b.y=Math.max(YB+3,Math.min(OY-3,b.y+dy*v));hadap(b,b.tx,b.ty,dt)}
+function sudahTahu(b){const a=Math.atan2(b.ty-b.y,b.tx-b.x),r=N.bayang.lihat+2;if(Object.keys(DESA).some(id=>!G.ps[id].jatuh&&J(DESA[id],b)<DESA[id].r+2))return 0;return[-.4,0,.4].every(q=>terang(Math.max(3-OX,Math.min(XB-3,b.x+Math.cos(a+q)*r)),Math.max(YB+3,Math.min(OY-3,b.y+Math.sin(a+q)*r)))>.3)?1:0}
+function gerakBayang(dt){if(G.bayJ>0)G.bayJ=Math.max(0,G.bayJ-dt);const b=G.bay;if(!b)return;b.um+=dt;const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy),kb=d>1.5&&sudahTahu(b);b.kb=(b.kb||0)+(kb-(b.kb||0))*Math.min(1,dt*5);if(!kb&&(b.t-=dt)<=0)return SIM.pulangBayang();
+ if(d>.15){const v=Math.min(d,N.bayang.s*(1+(N.bayang.kebut-1)*b.kb)*Math.min(1,.25+d/4)*dt)/d;b.x=Math.max(3-OX,Math.min(XB-3,b.x+dx*v));b.y=Math.max(YB+3,Math.min(OY-3,b.y+dy*v));hadap(b,b.tx,b.ty,dt)}
  if((b.tb-=dt)>0)return;b.tb=.12;buka(b.x,b.y,N.bayang.lihat);
  for(const o of G.u){if(o.x_||o.dekor||J(o,b)>N.bayang.sembah)continue;
   if(o.raja){if(!(o.sb>G.t)){o.sb=G.t+9;if(!o.sas&&!G.ps.fold.s&&acak()<.5)sebut(o,alih(OMONG.hormat))}continue}

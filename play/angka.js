@@ -14,9 +14,9 @@ var N={isi:60,naik:{muat:50,harga:[20,50],besar:{ripper:1}},  // isi = muat guda
  racun:{lama:4,kuat:.95,mist:1},api:{r:2.3,kuat:.42},kabut:3,tameng:.5,belah:1.2,        // efek darah. tameng = sisa pukulan Hound ke tameng, belah = pukulan Ripper
  isiPos:18,pulih:.04,
  curiga:{turun:24,maks:9,tk:[4,7]},
- bayang:{lama:20,jeda:60,s:5,lihat:9,sembah:8,lutut:7},desa:{mangsa:26,sembunyi:9,lebur:15,lolos:1,jalan:9,jeda:11}};
+ bayang:{lama:30,jeda:60,s:5,kebut:2.5,lihat:9,sembah:8,lutut:7},desa:{mangsa:26,sembunyi:9,lebur:15,lolos:1,jalan:9,jeda:11}};
 var maksN=j=>MAXN[j]+(j==='nest'||j==='slot'?hancur().length:0);
-HARGA={root:[0,0,0,0],root2:[16,16,16,16],hatchery:[0,0,0,0],slot:[0,0,0,0],slot2:[14,14,14,14],slot3:[32,32,32,32],slot4:[52,52,52,52],slot5:[90,90,90,90],slot6:[104,104,104,104],slot7:[120,120,120,120],slot8:[138,138,138,138],womb:[10,10,10,10],nest:[0,0,0,0],nest2:[0,0,0,0,12],nest3:[0,0,0,0,20],nest4:[0,0,0,0,30],nest5:[0,0,0,0,42],nest6:[0,0,0,0,52],nest7:[0,0,0,0,62],nest8:[0,0,0,0,72],mixer:[0,0,0,0,20],gabung:[0,0,0,0,8],bagi:[0,0,0,0,8]};
+HARGA={root:[0,0,0,0],root2:[16,16,16,16],hatchery:[0,0,0,0],slot:[0,0,0,0],slot2:[0,0,0,0],slot3:[32,32,32,32],slot4:[52,52,52,52],slot5:[90,90,90,90],slot6:[104,104,104,104],slot7:[120,120,120,120],slot8:[138,138,138,138],womb:[10,10,10,10],nest:[0,0,0,0],nest2:[0,0,0,0,12],nest3:[0,0,0,0,20],nest4:[0,0,0,0,30],nest5:[0,0,0,0,42],nest6:[0,0,0,0,52],nest7:[0,0,0,0,62],nest8:[0,0,0,0,72],mixer:[0,0,0,0,20],gabung:[0,0,0,0,8],bagi:[0,0,0,0,8]};
 NAMA={root:'Root',hatchery:'Hatchery',slot:'Slot',womb:'Womb',nest:'Nest',mixer:'Blood Mixer',gabung:'Combine',bagi:'Split',heart:'Heart'};MAXN={root:2,hatchery:1,slot:5,womb:1,nest:5,mixer:2,gabung:6,bagi:4};
 var GUNA={root:'Drinks water',hatchery:'Turns Water into Grubs',slot:'One person, alive, giving',womb:'Grub + 4 fluids = egg',nest:'Four monsters sleep here',gabung:'Up to 4 of the same in, one strong vein out',bagi:'One vein in, two out',mixer:'Two bloods in, a new one out'};
 var MAYA=['gabung','bagi','mixer'],MESIN={heart:{n:'Heart',m:CAIR},root:{n:'Root',m:[],k:['air']},hatchery:{n:'Hatchery',m:['air','air'],k:['grub']},slot:{n:'Slot',m:[],k:CAIR},womb:{n:'Womb',m:[...CAIR,'grub']},mixer:{n:'Blood Mixer',m:['blood','blood'],k:['blood']},gabung:{n:'Combine',m:['*','*','*','*'],k:['x0']},bagi:{n:'Split',m:['*'],k:['x0','x1']}};
