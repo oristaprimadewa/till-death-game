@@ -76,18 +76,18 @@ const bikinL=()=>L||(L={angin:desis(420,.7,'bandpass'),air:desis(1500,.6,'bandpa
 const atur=(o,d=.8)=>{if(!C||C.state!=='running')return;bikinL();const t=C.currentTime;for(const q in L)L[q].g.gain.setTargetAtTime(o[q]||0,t,d)};
 let namaL='';
 const LATAR={pagi:{angin:.02,air:.018,ramai:.05},sungai:{angin:.02,air:.085,ramai:.05},pesta:{angin:.012,air:.03,ramai:.075},senyap:{angin:.035},ricuh:{angin:.05,ramai:.13},hujan:{hujan:.05,angin:.07},gelap:{angin:.02,tab:.07},langit:{angin:.05,tab:.05},mati:{}};
-addEventListener('pointerdown',jalan,true);addEventListener('keydown',jalan,true);
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,jalan,true);
 document.addEventListener('visibilitychange',()=>{if(!C)return;document.hidden?C.suspend():C.resume()});
 const KR={ayun:2.6,klik:2.4,buka:2.3,tutup:2.2,kirim:2.3,kartu:1.8,urat:2.4,putus:1.6,scout:2.6,perintah:2.8,lahir:1.6,hush:2,temu:1.5,batuk:1.8,gumam:1.7,kunyah:2.8,masuk:2,gali:2.2,merpati:1.8,bakar:1.7,panah:2.4,gigit:2.6,pukul:1.7,rusak:2.2,bilah:1.5,air:2,sorak:2.4,kaki:2.8,tawa:2.6,denting:1.6,roboh:1.8,dorong:1.8,matimakhluk:1.4};
-let tm=null,tmG=null,tmM=0,tmH=0;const TMV=.6;
+let tm=null,tmG=null,tmM=0,tmH=0;const TMV=.95,TMA=.55; // TMA = awal lagu yang sunyi, dilompatin
 const tmSiap=()=>{if(tm)return;tm=new Audio('lagu/tema.mp3?v='+(window.V||''));tm.preload='auto';tm.loop=true};
 const tmVol=(v,d)=>{if(!tmG)return;const g=tmG.gain,t=C.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+d)};
 document.addEventListener('visibilitychange',()=>{if(tm&&tmM){if(document.hidden)tm.pause();else tm.play().catch(()=>{})}});
 const O={
  nyala:()=>!!C&&C.state==='running',
  tema(x){if(x<0)return tmSiap();if(!x){if(!tmM)return;tmM=0;tmVol(0,1.5);clearTimeout(tmH);tmH=setTimeout(()=>{if(!tmM)tm.pause()},1600);return}
-  if(!C)return;tmSiap();if(!tmG){tmG=C.createGain();C.createMediaElementSource(tm).connect(tmG);tmG.connect(C.destination)}
-  if(!tmM){tmM=1;clearTimeout(tmH);try{tm.currentTime=0}catch(e){}tmVol(bisu?0:TMV,.02)}if(tm.paused&&!document.hidden)tm.play().catch(()=>{})},
+  jalan();if(!C)return;tmSiap();if(!tmG){tmG=C.createGain();C.createMediaElementSource(tm).connect(tmG);tmG.connect(C.destination)}
+  if(!tmM){tmM=1;clearTimeout(tmH);try{tm.currentTime=TMA}catch(e){}tmVol(bisu?0:TMV,.02)}if(tm.paused&&!document.hidden)tm.play().catch(()=>{})},
  temaKe:()=>tm?[tm.currentTime,tm.paused,tmG?tmG.gain.value:0,tm.duration]:null,
  main(nm,v=1,pan=0){if(!C||C.state!=='running'||bisu||!S[nm]||v<.03)return;const t=C.currentTime,j=/gigit|pukul|rusak|panah|kunyah/.test(nm)?.09:.05;if(t-(akhir[nm]??-9)<j||hidup>70&&!/hancur|kalah|menang|terompet|tabrak|klik/.test(nm))return;akhir[nm]=t;
   const g=C.createGain();g.gain.value=Math.min(1,v)*(KR[nm]||1);if(C.createStereoPanner&&pan){const q=C.createStereoPanner();q.pan.value=pan*.7;g.connect(q);q.connect(M)}else g.connect(M);S[nm](g,t+.004);setTimeout(()=>g.disconnect(),6000)},
