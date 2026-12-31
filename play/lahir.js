@@ -14,7 +14,7 @@ const hs=(a,b=0)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.fl
 const JEDA={hound:[0,1.5,.5],ripper:[1.25,1.25,1.55],stalker:[.74,1.15,.74]};
 function waktu(L){const[a,d,b]=JEDA[L.j];if(L.T<a){L.t=L.T;L.k=-1}else if(L.T<a+d){L.k=(L.T-a)/d;L.t=a+(L.j==='ripper'?.2*L.k:0)}else{L.t=L.T-a-d+b;L.k=-1}}
 function takut(x,y,r){for(const o of G.u)if(o.org&&!o.kena&&!o.lhr&&Math.hypot(o.x-x,o.y-y)<r){const a=Math.atan2(o.y-y,o.x-x)+(acak()-.5)*.6;o.lari=r_(1.2,1.9);o.smb=0;o.kapok=G.t+6;o.lx=o.x+Math.cos(a)*7;o.ly=o.y+Math.sin(a)*5}const s=G.u.filter(o=>o.lari>0&&o.org);if(s.length){sebut(alih(s),alih(['Run!','God help us!','It was inside him!','Get away from it!','No no no!']))}}
-function monster(o,k,x,y,a){const q=unit(k,x,y),R=resepDrain(o);Object.assign(q,{z:R.z,a,basah:1,umur:0,rsp:R});return q}
+function monster(o,k,x,y,a){const q=unit(k,x,y),R=resepDrain(o);o.sdh=1;/* badannya nggak ngitung kasur lagi, anaknya yang ngitung */Object.assign(q,{z:R.z,a,basah:1,umur:0,rsp:R});return q}
 function hidupM(o,dt){o.umur+=dt;o.basah=Math.max(.25,1-o.umur/14);if(o.g>0)o.g-=dt;
  if(o.dash>0){o.dash-=dt;if(jalan(o,o.lx,o.ly,o.k==='hound'?8.5:2.6,dt))o.dash=0;if(acak()<dt*16)noda(o.x+r_(-.2,.2),o.y+r_(-.2,.2),r_(.12,.26));if(o.dash<=0&&o.k==='hound')o.kibas=.7;return}
  if(o.kibas>0){o.kibas-=dt;o.jl=0;o.goyang=1;semprot(o.x,o.y,.9,2,3.4,2.4);if(o.kibas<=0)o.goyang=0;return}

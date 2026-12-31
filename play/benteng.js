@@ -1,0 +1,23 @@
+var bentengL=()=>Object.keys(SASARAN).filter(id=>SASARAN[id].benteng&&id!=='raja'&&G.ps[id]&&G.ps[id].jatuh);
+var sembunyi=(t,o)=>PETA.diHutan(t.x,t.y)&&J(t,o)>4;
+N.gerbang={depan:14,jauh:13.5,jauh2:5};// berapa yang muat di depannya, sisanya nunggu sejauh ini di luar jangkauan panah
+function segarB(P){const i=P.gl.findIndex(v=>v>0);P.lp=i<0?P.gl.length:i;P.gb=i<0?0:P.gl[i]}
+function barisGerbang(P,id){if(P.brs===G.t||P.brs>G.t-.5&&P.brs<=G.t)return;P.brs=G.t;pasuk(id).sort((a,b)=>(sifD(b).gbg||2)-(sifD(a).gbg||2)||a.id-b.id).forEach((o,i)=>o.gp=i)}
+function serangGerbang(o,P,S,dt){barisGerbang(P,o.sas);const L=LAPIS[o.sas][P.lp],i=o.gp||0,dpn=i<N.gerbang.depan,n2=i-N.gerbang.depan,k=i%7-3,x=dpn?L.gx+k*.98:L.gx+(n2%(L.baris||12)-(L.baris||12)/2+.5)*1.7,y=dpn?L.gy-1.25-(i/7|0)*1.45:L.gy-(L.rumah?N.gerbang.jauh2:N.gerbang.jauh)-(n2/(L.baris||12)|0)*1.7;
+ if(Math.hypot(o.x-x,o.y-y)>(dpn?.75:1.3)){o.sg=0;return void pergi(o,x,y,o.T.s,dt,.6)}hadap(o,L.gx,L.gy+3,dt);o.jl=0;if(!dpn)return;
+ if(o.cd>0)return;o.cd=o.T.cd*(.9+acak()*.2);o.g=.36;o.sr=G.t;const d=sifD(o).gbg||2;P.gl[P.lp]-=d;P.gb=P.gl[P.lp];P.gk=G.t;P.gbt=P.rsk=1;bunyi(sifD(o).bunyi||'pukul',o.x,o.y,.6);if(acak()<.3)gore(L.gx+acak()*3-1.5,L.gy-.4,1,1.6);if(d<10)belajar('gerbang');if(P.gb<=0)bukaLapis(P,o.sas,P.lp)}
+function bukaLapis(P,id,l,kata){const L=LAPIS[id][l],n=LAPIS[id].length;P.gl[l]=0;if(id==='raja')buka(RAJA.x,L.gy+[15,17,20][l],30);/* halamannya kelihatan begitu gerbangnya jebol */if(!L.rumah)P[l?'jb'+l:'jb']=G.t;segarB(P);P.gbt=0;G.mdv++;G.getar=.8;bunyi('hancur',L.gx,L.gy,1.4);kabar(kata||(id==='raja'?['The first gate is down','The second gate is down','The last gate is down'][l]:l?'The inner gate is down':'The gate is down'));G.percik.push([L.gx,L.gy,0]);gore(L.gx,L.gy-.5,16,4);
+ let i=0;for(const o of penjagaP(id)){if(o.menara&&(o.lps||0)===l){o.menara=0;o.x=L.gx+(i%2?3:-3)*(1+(i>>1)*.6);o.y=o.hy=L.gy+3.2;o.hx=o.x;i++}if(l&&o.dlm){o.dlm=0;o.x=L.gx+(i%5-2)*.8;o.y=L.gy-.6;i++}}if(l+1===n)for(const o of G.u)if(o.k==='hobb'&&id==='hold'){o.dlm=0;o.y=L.gy-.8}for(const o of pasuk(id))o.tl=0}
+function tambalGerbang(P,S,id){P.rsk=0;const M=LAPIS[id];if(!P.gl.some((v,i)=>v<M[i].hp))return;if(id==='raja')return tambalRaja(P);const tutup=P.gl.some(v=>v<=0),B=KOTAKB.find(q=>q.bt===id),Lk=isiS(id),bk0=P.gl[0]<=0,bk1=P.gl.length>1&&P.gl[1]<=0;P.gl=P.gl.map((v,i)=>v+(M[i].hp-v)/2);segarB(P);
+ if(tutup){for(const o of penjagaP(id)){if(bk0&&!o.menara&&!diB(o,id)){o.x=B.gx;o.y=B.gy+2.5}const q=Lk[o.ps];if(q&&bk0&&q[4]==='m'){o.menara=1;o.x=o.hx=q[1];o.y=o.hy=q[2]}if(q&&q[4]==='d'&&P.gl[1]>0){o.dlm=1;o.x=M[1].gx;o.y=M[1].gy+5}}
+  for(const o of G.u){if(bk0&&o.kita&&diB(o,id)){o.y=B.gy-2;o.x=B.gx}if(o.k==='hobb'&&id==='hold'&&bk1){o.dlm=1;o.y=M[1].gy+5}}G.mdv++;kabar('They patch the gate')}}
+function bentengJatuh(id,P,S){G.mdv++;kabar(S.n+' has fallen');bunyi('menang',0,0);G.getar=Math.max(G.getar,.6);const h=G.u.find(o=>o.k==='hobb');if(h&&id==='hold')h.x_=1;bicara(G.hush,TP[id+'_jatuh'],1.5);G.rjk=G.t+6;G.rji=id}
+var KURANG={hold:'The castle has fewer gatekeepers now',pell:'The castle has fewer priests now',mine:'The castle has fewer catapults now',tam:'The castle has fewer archers now'};
+{const m0=maju;maju=function(dt){m0(dt);/* kameranya ke istana dulu, baru obornya padam di depan mata */if(G.rjk&&!G.rjl&&G.t>G.rjk-3.5){G.rjl=1;G.minta='raja'}if(G.rjk&&G.t>G.rjk){G.rjl=0;G.rjk=0;pergiRaja();kabar(KURANG[G.rji]||KURANG.hold)}}}
+var oborRaja=()=>OBORR.length-2*bentengL().length;
+function tesPerang(n=56){baru(batuDunia());const H=G.heart={x:-9,y:.5,r:11,lahir:-99,hp:1,mhp:1};G.t=100;G.petak=susunPetak(H);susunTempat(H);G.ev.pos=1;G.tes=1;for(const k of['lihatraja','lihathold','akhir3','a1','a4','hound1','scout1','bagus','strong','darah','worker','pintub'])G.ev[k]=1;for(const o of G.u)if(o.org||o.raja)o.x_=1;G.u=G.u.filter(o=>!o.x_);
+ const P=G.ps.raja;P.ada=1;P.v=2;G.tahu.raja=G.t;isiS('raja').forEach((_,i)=>penjagaBaru('raja',i));buka(RAJA.x,RAJA.y0-6,34);buka(RAJA.x,RAJA.y0+24,34);
+ for(let i=0;i<n;i++)monsterTes(i,RAJA.x-13+i%16*1.7,RAJA.y0-12.5-(i/16|0)*1.3);
+ P.aktif=1;P.sus={n};G.antre=[];G.kata=[]}
+function monsterTes(i,x,y){const r=i%3===0,o=unit(r?'ripper2':'hound',x,y);pakaiR(o,resepDrain({dbintang:4,rsp_:{dna:r?'ripper':'hound',ef:['plain','plain','plain','venom','fire','mist'][i%6]},k:'warga'}));o.tdr=0;o.tugas='serang';o.sas='raja'}
+function isiTes(n=56){const P=G.ps.raja;if(!G.tes||!P||P.jatuh)return;const K=pasuk('raja').length,ada=new Set(penjagaP('raja').map(o=>o.ps));for(let i=K;i<n;i++)monsterTes(acak()*60|0,RAJA.x-10+acak()*20,RAJA.y0-13+acak()*4);SASARAN.raja.isi.forEach((_,i)=>{if(!ada.has(i))penjagaBaru('raja',i)})}

@@ -1,4 +1,4 @@
-var RX=y=>-20+5*Math.sin(y*.09)+2*Math.sin(y*.23),LX=192,LY=180,OX=48,OY=135,XB=LX-OX,YB=OY-LY,KW=LX*2,KH=LY*2;
+var RX=y=>-20+5*Math.sin(y*.09)+2*Math.sin(y*.23),LX=PETA.W,LY=PETA.H,OX=PETA.OX,OY=PETA.OY,XB=LX-OX,YB=OY-LY,KW=LX*2,KH=LY*2;
 var BAHAN=['air','daging','tulang'],NB_={air:'Water',daging:'Flesh',tulang:'Bone'};
 var HARGA={root:[20,0,0],root2:[20,20,0],hatchery:[30,0,0],womb:[40,0,0],womb2:[40,40,0],thorn:[0,0,20],wall:[0,0,10],naik:[100,100,60]},NAMA={root:'Root',hatchery:'Hatchery',womb:'Womb',thorn:'Thorn',wall:'Wall'};
 var ANAK={scout:{air:10,lama:8,n:'Scout'},grub:{air:20,lama:12,n:'Grub'}};
@@ -8,8 +8,14 @@ var TITIK=[{n:'Near the village',d:'Close to food. Open on two sides.',x:-9,y:.5
 var TEMPAT={fold:{j:'desa',n:'The Fold',d:'Shepherds, sheep and dogs. No guards.',beri:'Flesh, 1 a second',b:'daging',v:1,gen:'hound',x:20.5,y:15,r:12},
  grave:{j:'kubur',n:'Graveyard',d:'Nobody comes here at night.',beri:'Bone, 0.75 a second',b:'tulang',v:.75,x:22,y:-15,r:6},
  reap:{j:'desa',n:'Reapers',d:'Farmers with sharp tools. Four of them stand guard.',beri:'Flesh, 1 a second',b:'daging',v:1,gen:'ripper',x:3,y:33,r:11},
- hold:{j:'benteng',n:"Hobb's Hold",d:'Wood walls and one gate. Hobb hides inside.',beri:'',x:37.5,y:35.5,r:10}};
+ hold:{j:'benteng',n:"Hobb's Hold",d:'Stone walls and two gates. Hobb hides inside.',beri:'',x:37.5,y:35.5,r:10}};
 var BT={x0:29.5,x1:45.6,y0:28,y1:43.6,gx:35.5,gy:28,gw:1.9};// pagar benteng dan gerbangnya
+var FORT={hold:{n:"Hobb's Hold",hp:[1100,600]},pell:{n:"Pell's Court",hp:[1100,600]},mine:{n:"Brack's Mine",hp:[1100,600]},tam:{n:'The Garrison',hp:[1400,800]}};
+var KOTAKB=Object.keys(FORT).map(bt=>{const[x0,x1,y0,y1]=PETA.KOTAK[bt];return{bt,l:0,x0,x1,y0,y1,gx:(x0+x1)/2,gy:y0,gw:1.9}}),KOTAKF=KOTAKB.slice()/* empat benteng doang */,BH=KOTAKB[0],noB=id=>KOTAKB.findIndex(q=>q.bt===id)+2;
+{const R=PETA.RAJA;[[0,56,0],[1,40,30],[2,24,62]].forEach(([l,w,y])=>KOTAKB.push({bt:'raja',l,x0:R.x-w,x1:R.x+w,y0:R.y0+y,y1:R.y1-l*.01,gx:R.x,gy:R.y0+y,gw:1.9}))}
+var LAPIS=Object.fromEntries(KOTAKF.map(q=>[q.bt,[{gx:q.gx,gy:q.gy,hp:FORT[q.bt].hp[0]},{gx:q.gx,gy:q.gy+28.6,hp:FORT[q.bt].hp[1],rumah:1}]])),RAJA_=PETA.RAJA;
+LAPIS.raja=KOTAKB.filter(q=>q.bt==='raja').map((q,l)=>({gx:q.gx,gy:q.gy,hp:[1600,1500,1400][l],baris:20}));
+var PINTUB={x:RAJA_.x+44,y:RAJA_.y1,gw:1.3,hp:500},utuhPB=()=>!G.ps||!G.ps.raja||(G.ps.raja.pb??PINTUB.hp)>0;
 var TAHAP={sakit:25,ubah:15,makan:45,lebur:35};
 var G,acak=()=>(G.s=G.s*16807%2147483647)/2147483647;
 function baru(batu){G={v:1,s:77,t:0,air:60,daging:0,tulang:0,u:[],b:[],urat:[],titik:0,heart:null,lv:1,petak:null,kabut:new Uint8Array(KW*KH),jamur:new Uint8Array(KW*KH),merah:new Uint8Array(KW*KH),jalur:new Uint8Array(KW*KH),kotor:1,mdv:1,kata:[],antre:[],kabar:[],kartu:null,tahu:{},inf:{},hum:100,id:1,batu:batu||[],mayat:[],darah:[],percik:[],serpih:[],getar:0,tab:0,tamat:0,kalah:0,cari:{aktif:0,cara:'quiet',habis:0},curiga:0,ev:{},gen:{},pilihan:{},tentara:{mode:'hold',x:0,y:0},gel:{n:0,t:-1,aktif:0},isi:40,gerbang:{hp:950,mhp:950,x:BT.gx,y:BT.gy},peluru:[],bunyi:[],bunuh:0,rugi:0};
@@ -30,11 +36,16 @@ var kabar=t=>{G.kabar.push(t);if(G.kabar.length>4)G.kabar.shift()},bunyi=(n,x,y,
 function sekali(k,f){if(!G.ev[k]){G.ev[k]=G.t||.01;f&&f()}}
 var dari=(k,d)=>G.ev[k]&&G.t-G.ev[k]>=d,alih=a=>a[acak()*a.length|0];
 var biaya=j=>j==='root'&&G.air<20&&!G.b.some(b=>b.j==='root')?[0,0,0]:HARGA[(j==='root'||j==='womb')&&G.b.some(b=>b.j===j)?j+'2':j],cukup=h=>BAHAN.every((k,i)=>G[k]>=h[i]),bayar=h=>BAHAN.forEach((k,i)=>G[k]-=h[i]),hargaTeks=h=>BAHAN.map((k,i)=>h[i]?h[i]+' '+NB_[k]:'').filter(Boolean).join(', ')||'Free';
-var dalam=(x,y)=>x>BT.x0&&x<BT.x1&&y>BT.y0&&y<BT.y1;
-function dorong(o,r=.4){const x=RX(o.y);const tp=x+(o===G.wade?3.1:4);if(o.x<tp)o.x+=(tp-o.x)*.5;if(o.k!=='grub'&&o.k!=='hush'&&!(o.tembus>0))for(const b of G.batu){const dx=o.x-b[0],dy=o.y-b[1],R=b[2]+r,d=dx*dx+dy*dy;if(d<R*R&&d>1e-4){const h=Math.sqrt(d),q=(R-h)/h;o.x+=dx*q*.6-dy*q*.45;o.y+=dy*q*.6+dx*q*.45}}o.x=Math.max(2.1-OX,Math.min(XB-2.1,o.x));o.y=Math.max(YB+1.1,Math.min(OY-1.1,o.y))}
-function jalan(o,x,y,s,dt,dekat=.3){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<dekat){o.jl=0;return 1}const q=Math.min(1,s*dt/d),ax=o.x,ay=o.y;o.x+=dx*q;o.y+=dy*q;dorong(o);
- if(dalam(ax,ay)!==dalam(o.x,o.y)&&!(Math.abs(o.x-BT.gx)<BT.gw&&Math.abs(o.y-BT.gy)<1.5&&(o.raja||G.gerbang.hp<=0))){o.x=ax;o.y=ay}
- if(o!==G.wade){if(o.tembus>0)o.tembus-=dt;else if(Math.hypot(o.x-ax,o.y-ay)<s*dt*.4){o.mc=(o.mc||0)+dt;if(o.mc>.7){o.mc=0;o.tembus=1.5}}else o.mc=0}hadap(o,o.x+dx,o.y+dy,dt);o.jl=1;o.f=(o.f+dt*s*({grub:.7,hush:.28,kayang:.32,gumpal:.32,ripper2:.30,hound:.26,scout:.83}[o.k]||.42))%1;return 0}
+var dalam=(x,y)=>x>BT.x0&&x<BT.x1&&y>BT.y0&&y<BT.y1?1:(()=>{for(let i=KOTAKB.length-1;i>=0;i--){const q=KOTAKB[i];if(x>q.x0&&x<q.x1&&y>q.y0&&y<q.y1)return i+2}return 0})();
+var utuhB=q=>{const P=G.ps&&G.ps[q.bt];return P?!!(P.gl&&P.gl[q.l]>0):!!G.ps};
+var diB=(o,id)=>{const q=KOTAKB[dalam(o.x,o.y)-2];return!!q&&q.bt===id};
+var gerbangBuka=(x,y,raja)=>Math.abs(x-BT.gx)<BT.gw&&Math.abs(y-BT.gy)<1.5&&(raja||G.gerbang.hp<=0)||KOTAKB.some(q=>Math.abs(x-q.gx)<q.gw&&Math.abs(y-q.gy)<1.5&&!utuhB(q))||Math.abs(x-PINTUB.x)<PINTUB.gw&&Math.abs(y-PINTUB.y)<1.5&&!utuhPB();
+var lewat=(o,ax,ay)=>!(PETA.tutup(o.x,o.y)&&!PETA.tutup(ax,ay))&&(dalam(ax,ay)===dalam(o.x,o.y)||gerbangBuka(o.x,o.y,o.raja));
+var BKS={g:null,n:-1,v:-1,m:null},NOL=[];function batuDkt(x,y){const K=BKS;if(K.g!==G.batu||K.n!==G.batu.length||K.v!==G.mdv){K.g=G.batu;K.n=G.batu.length;K.v=G.mdv;const M=K.m=new Map();for(const b of G.batu){const r=b[2]+2;for(let i=Math.floor((b[0]-r)/4);i<=Math.floor((b[0]+r)/4);i++)for(let j=Math.floor((b[1]-r)/4);j<=Math.floor((b[1]+r)/4);j++){const k=i*4096+j,L=M.get(k);if(L)L.push(b);else M.set(k,[b])}}}return K.m.get(Math.floor(x/4)*4096+Math.floor(y/4))||NOL}
+function dorong(o,r=.4){const x=RX(o.y);const tp=x+(o===G.wade?3.1:4);if(o.x<tp)o.x+=(tp-o.x)*.5;if(o.k!=='grub'&&o.k!=='hush'&&!(o.tembus>0))for(const b of batuDkt(o.x,o.y)){const dx=o.x-b[0],dy=o.y-b[1],R=b[2]+r,d=dx*dx+dy*dy;if(d<R*R&&d>1e-4){const h=Math.sqrt(d),q=(R-h)/h;o.x+=dx*q*.6-dy*q*.45;o.y+=dy*q*.6+dx*q*.45}}o.x=Math.max(2.1-OX,Math.min(XB-2.1,o.x));o.y=Math.max(YB+1.1,Math.min(OY-1.1,o.y))}
+function jalan(o,x,y,s,dt,dekat=.3){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<dekat){o.jl=0;return 1}if(o.k!=='hush')s*=PETA.pelan(o.x,o.y);const q=Math.min(1,s*dt/d),ax=o.x,ay=o.y;o.x+=dx*q;o.y+=dy*q;dorong(o);
+ if(!lewat(o,ax,ay)){const nx=o.x,ny=o.y;o.y=ay;if(!lewat(o,ax,ay)){o.x=ax;o.y=ny;if(!lewat(o,ax,ay)){o.x=ax;o.y=ay}}}
+ if(o!==G.wade){if(o.tembus>0)o.tembus-=dt;else if(Math.hypot(o.x-ax,o.y-ay)<s*dt*.4){o.mc=(o.mc||0)+dt;if(o.mc>.7){o.mc=0;o.tembus=1.5}}else o.mc=0}hadap(o,o.x+dx,o.y+dy,dt);o.jl=1;o.f=(o.f+dt*s*({grub:.7,hush:.28,kayang:.32,gumpal:.32,scout:.83}[o.k]||sifK(o).lk||.42))%1;return 0}
 function hadap(o,x,y,dt){if(!isFinite(o.a))o.a=0;if(!isFinite(x+y))return;const t=Math.atan2(o.x-x,o.y-y)*57.2958,e=((t-o.a+540)%360+360)%360-180;o.a+=Math.max(-460*dt,Math.min(460*dt,e));o.a=((o.a+540)%360+360)%360-180}
 var JP=4.5;
 function susunPetak(H){const P=[];for(let q=-2;q<3;q++)for(let r=-2;r<3;r++){const n=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));if(n===1||n===2)P.push({q,r,n,x:H.x+JP*(q+r/2),y:H.y+JP*r*.8660254,s:''})}
@@ -84,14 +95,17 @@ function meledak(m,I){m.x_=1;const x=m.x,y=m.y;I.sarang={x,y,lahir:G.t+.5};G.bat
  for(let i=0;i<34;i++){const a=acak()*6.283,v=2+acak()*6.5;G.serpih.push({x,y,z:.8+acak()*1.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.85,vz:3.5+acak()*6.5,s:.16+acak()*.34,j:i%3,d:0})}gore(x,y,70,8);kabar(TEKS.meledak);const o=G.u.find(o=>o.lolos);o&&sebut(o,TEKS.lihatledak)}
 function serpihan(dt){G.getar=Math.max(0,G.getar-dt*1.3);for(const q of G.serpih){if(q.d){q.d+=dt;continue}q.vz-=15*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(!q.c&&(q.tt=(q.tt||0)-dt)<=0&&q.s>.3){q.tt=.12;G.darah.push([q.x,q.y,.2+acak()*.25,acak()*4|0])}if(q.z<=0){q.z=0;q.d=q.c?99:.01;if(!q.c||q.j<2)G.darah.push([q.x,q.y,(q.c?.2:.35)+q.s*1.6,acak()*4|0])}}G.serpih=G.serpih.filter(q=>q.d<9);if(G.serpih.length>260)G.serpih.splice(0,G.serpih.length-260)}
 var LW=LX,LH=LY,MD=null,MDN=0,MDG=null;
-function medan(){if(MD&&MDN===G.mdv&&MDG===G)return MD;const M=MD=new Uint8Array(LW*LH);MDN=G.mdv;MDG=G;for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const x=i+.5-OX,y=OY-.5-j;if(x<RX(y)+3.5||x<2-OX||x>XB-2||y>OY-1.1||y<YB+1.1)M[j*LW+i]=2}
+var MD0=null;
+function medan(){if(MD&&MDN===G.mdv&&MDG===G)return MD;if(!MD0){const M=MD0=PETA.nutup.map(v=>v*2);for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const x=i+.5-OX,y=OY-.5-j;if(x<RX(y)+3.5||x<2-OX||x>XB-2||y>OY-1.1||y<YB+1.1)M[j*LW+i]=2}}const M=MD=MD0.slice();MDN=G.mdv;MDG=G;
  for(const b of G.batu){const R=b[2]+.6;for(let j=Math.max(0,OY-.5-b[1]-R|0);j<=Math.min(LH-1,OY+.5-b[1]+R|0);j++)for(let i=Math.max(0,b[0]+OX-.5-R|0);i<=Math.min(LW-1,b[0]+OX+.5+R|0);i++)if(Math.hypot(i+.5-OX-b[0],OY-.5-j-b[1])<R&&!M[j*LW+i])M[j*LW+i]=1}
- const garis=(x,y)=>{const c=Math.floor(OY-y)*LW+Math.floor(x+OX);if(c>=0&&c<LW*LH)M[c]=Math.abs(x-BT.gx)<BT.gw&&Math.abs(y-BT.gy)<1?(G.gerbang.hp>0?4:0):3};for(let x=BT.x0;x<=BT.x1;x+=.5){garis(x,BT.y0);garis(x,BT.y1)}for(let y=BT.y0;y<=BT.y1;y+=.5){garis(BT.x0,y);garis(BT.x1,y)}return M}
+ const garis=(x,y)=>{const c=Math.floor(OY-y)*LW+Math.floor(x+OX);if(c>=0&&c<LW*LH)M[c]=Math.abs(x-BT.gx)<BT.gw&&Math.abs(y-BT.gy)<1?(G.gerbang.hp>0?4:0):3};for(let x=BT.x0;x<=BT.x1;x+=.5){garis(x,BT.y0);garis(x,BT.y1)}for(let y=BT.y0;y<=BT.y1;y+=.5){garis(BT.x0,y);garis(BT.x1,y)}
+ for(const q of KOTAKB){const gh=utuhB(q)?2:0,g=(x,y)=>{M[Math.floor(OY-y)*LW+Math.floor(x+OX)]=Math.abs(x-q.gx)<q.gw&&Math.abs(y-q.gy)<1?gh:3};for(let x=q.x0;x<=q.x1;x+=.5){g(x,q.y0);g(x,q.y1)}for(let y=q.y0;y<=q.y1;y+=.5){g(q.x0,y);g(q.x1,y)}}{const v=utuhPB()?2:0,b=Math.floor(OY-PINTUB.y)*LW;for(const x of[PINTUB.x-.5,PINTUB.x+.5])M[b+Math.floor(x+OX)]=v}return M}
 function rintis(o,ke){const M=medan(),cr=o.k==='scout'&&o.kerja==='cari',diam=cr&&G.cari.cara==='quiet',D=new Float32Array(LW*LH).fill(1e9),A=new Int32Array(LW*LH).fill(-1),B=[];let i=Math.max(0,Math.min(LW-1,Math.floor(o.x+OX))),j=Math.max(0,Math.min(LH-1,Math.floor(OY-o.y))),s=j*LW+i;D[s]=0;
  const dd=M[s]===3,di=dalam(o.x,o.y);
  let tj=-1;if(ke){const a=Math.ceil(ke[0]+OX-1),b=Math.ceil(OY-1-ke[1]);if(a>=0&&b>=0&&a<LW&&b<LH&&M[b*LW+a]<2)tj=b*LW+a}
+ const LJ=o.kita&&SIFK[o.k]&&ke&&typeof bahaya!=='undefined'?bahaya(ke[0],ke[1]):PETA.laju;
  const taruh=(d,c)=>{const k=d*2|0;(B[k]||(B[k]=[])).push(c)},DS=Object.values(TEMPAT).filter(T=>T.j!=='kubur');taruh(0,s);
- cari:for(let k=0;k<B.length;k++){const q=B[k];if(!q)continue;for(let n=0;n<q.length;n++){const c=q[n],d=D[c];if((d*2|0)<k)continue;if(c===tj)break cari;const ci=c%LW,cj=c/LW|0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const a=ci+u,b=cj+v;if(a<0||b<0||a>=LW||b>=LH)continue;const e=b*LW+a;if(M[e]>1)continue;if(dd&&c===s&&dalam(a+.5-OX,OY-.5-b)!==di)continue;let w=(u&&v?1.414:1)*(M[e]?14:1);if(diam)for(const F of DS)if(Math.hypot(a+.5-OX-F.x,OY-.5-b-F.y)<13){w*=5;break}if(d+w<D[e]-1e-4){D[e]=d+w;A[e]=c;taruh(d+w,e)}}}}
+ cari:for(let k=0;k<B.length;k++){const q=B[k];if(!q)continue;for(let n=0;n<q.length;n++){const c=q[n],d=D[c];if((d*2|0)<k)continue;if(c===tj)break cari;const ci=c%LW,cj=c/LW|0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const a=ci+u,b=cj+v;if(a<0||b<0||a>=LW||b>=LH)continue;const e=b*LW+a;if(M[e]>1||u&&v&&(M[cj*LW+a]>1||M[b*LW+ci]>1))continue;if(dd&&c===s&&dalam(a+.5-OX,OY-.5-b)!==di)continue;let w=(u&&v?1.414:1)*(M[e]?14:1)/LJ[e];if(diam)for(const F of DS)if(Math.hypot(a+.5-OX-F.x,OY-.5-b-F.y)<13){w*=5;break}if(d+w<D[e]-1e-4){D[e]=d+w;A[e]=c;taruh(d+w,e)}}}}
  let g=-1;if(tj>=0&&D[tj]<1e8)g=tj;else if(ke){let bd=1e9;for(let c=0;c<LW*LH;c++)if(D[c]<1e8){const d=Math.hypot(c%LW+.5-OX-ke[0],OY-.5-(c/LW|0)-ke[1]);if(d<bd){bd=d;g=c}}}
  else{let bs=1e9;const L=G.u.filter(q=>q!==o&&q.k==='scout'&&q.ke),F=TEMPAT.fold;for(let b=1;b<LH;b+=2)for(let a=1;a<LW;a+=2){const c=b*LW+a;if(D[c]>1e8||M[c])continue;const x=a+.5-OX,y=OY-.5-b;if(terang(x,y)>.4)continue;let n=diam?D[c]+acak()*8:Math.abs(D[c]-26)*.5+acak()*34;if(!G.tahu.fold)n+=Math.hypot(x-F.x,y-F.y)*(diam?.75:.9);for(const q of L)n+=Math.max(0,24-Math.hypot(x-q.ke[0],y-q.ke[1]))*1.5;if(n<bs){bs=n;g=c}}}
  if(g<0)return null;const P=[];for(let c=g;c!==s&&c>=0;c=A[c])P.push([c%LW+.5-OX,OY-.5-(c/LW|0)]);P.reverse();o.ke=P.length?P[P.length-1]:[o.x,o.y];return P}
