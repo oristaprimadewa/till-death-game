@@ -164,7 +164,7 @@ var PNG={vis:0,tab:0};
 tujuan=()=>arahan()[0];
 maju=function(dt){if(G.tamat)return;G.t+=dt;const w=G.wade,h=G.hush,H=G.heart;
  if(G.t>1.2)sekali('a1',()=>ngomong(h,TP.air));
- if(!G.titik&&w.x-RX(w.y)<15)sekali('a4',()=>{G.titik=1;for(const T of TITIK)buka(T.x,T.y,7);bicara(h,TP.titik)});
+ if(!G.titik&&w.x-RX(w.y)<15)sekali('a4',()=>{G.titik=1;for(const T of TITIK)buka(T.x,T.y,7);ngomong(h,TP.titik)});
  if(w.ada){const sampai=w.jalur?ikuti(w,4.4,dt):jalan(w,w.tx,w.ty,4.4,dt);w.macet=(w.macet||0)*.97+(Math.hypot(w.x-(w.lx??-99),w.y-(w.ly??0))<.4*dt?dt*3:0);if(sampai||w.macet>.9){const P=!sampai&&!w.jalur&&Math.hypot(w.x-w.tx,w.y-w.ty)>2?rintis(w,[w.tx,w.ty]):null;w.macet=0;if(P&&P.length>1)w.jalur=P;else{w.ada=0;w.jl=0;w.jalur=null}}w.lx=w.x;w.ly=w.y}
  if(H){omongan(dt);if(G.t-H.lahir>6){keliling(w,h,1.7,dt);if(!G.bay)keliling(h,w,1.5,dt);else h.jl=0}}else{const d=J(h,w);if(d>2.4||h.ikut){h.ikut=d>1.7;if(h.ikut)jalan(h,w.x+1.1,w.y+.7,Math.min(5.2,2.6+d*.5),dt,.4);else h.jl=0}else h.jl=0}if(!H&&(G.tb=(G.tb||0)-dt)<=0){G.tb=.25;buka(w.x,w.y,8.5)}
  if(G.mau!==undefined&&!H){const T=TITIK[G.mau];if(J(w,T)<(G.dekat?9.5:4.6)){w.ada=0;w.jl=0;w.jalur=null;G.heart={x:T.x,y:T.y,r:0,lahir:G.t,hp:600,mhp:600};G.petak=susunPetak(G.heart);G.pb.n.heart={j:'heart',x:0,y:414,on:1};G.batu.push([T.x,T.y,2.1,'heart']);G.mdv++;G.percik.push([T.x,T.y,0]);bunyi('heart',T.x,T.y);buka(T.x,T.y,15);susunTempat(G.heart);for(const q of G.tl)buka(q[0],q[1],6);w.x=T.x+2.3;w.y=T.y-2.4;h.x=T.x+3.3;h.y=T.y-2.2;bicara(h,TP.heart,4)}
