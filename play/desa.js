@@ -1,7 +1,7 @@
 var penduduk=id=>G.u.filter(o=>o.org&&o.ds===id&&!o.x_&&!o.kena&&!o.pesan&&!o.lhr&&!o.isi_),masukD=ds=>DESA[ds]?DESA[ds].masuk:DESA.fold.masuk,jalanD=()=>G.ps.fold.jatuh||G.ps.fold.s?'jalan':'fold';
 var labelT=()=>[...new Set([...sasaranL(),...Object.keys(DESA).filter(id=>G.ps[id].curiga>0&&!G.ps[id].jatuh)])];
 var tingkat=id=>G.ps[id]&&G.ps[id].tkc||0,tkBaru=P=>{let n=P.tkc||0;while(n<2&&P.curiga>=N.curiga.tk[n])n++;while(n>0&&P.curiga<N.curiga.reda[n-1])n--;return P.tkc=n},MUKA=['Calm','Afraid','Armed'];
-function curigai(t){const P=G.ps[t.ds];if(!P||P.jatuh||P.s)return;const a=tingkat(t.ds);P.curiga=Math.min(N.curiga.maks,P.curiga+1);P.tc=G.t;const b=tkBaru(P);if(b>a){if(P.ada)kabar(SASARAN[t.ds].n+(b>1?' is armed. More guards':' is afraid. More guards'));if(P.ada)sekali('curiga',()=>bicara(G.hush,TP.curiga,2))}}
+function curigai(t){const P=G.ps[t.ds];if(!P||P.jatuh||P.s)return;const a=tingkat(t.ds);P.curiga=Math.min(N.curiga.maks,P.curiga+(P.lemah?.5:1));P.tc=G.t;const b=tkBaru(P);if(b>a){if(P.ada)kabar(SASARAN[t.ds].n+(b>1?' is armed. More guards':' is afraid. More guards'));if(P.ada)sekali('curiga',()=>bicara(G.hush,TP.curiga,2))}}
 function desa(dt){for(const id in DESA){const P=G.ps[id];if(P.curiga>0||P.tkc){const a=tingkat(id);if(!(G.t-P.tc<N.curiga.tahan))P.curiga=Math.max(0,P.curiga-dt/N.curiga.turun);if(tkBaru(P)<a&&P.ada){kabar(SASARAN[id].n+(a>1?' is less armed. Guards go home':' is calm again'));if(a===1)sekali('tenang',()=>bicara(G.hush,TP.tenang,1))}}}
  const isi=ds=>bebas().filter(o=>!o.pergi&&o.ds===ds).length;
  if(!G.ps.fold.jatuh&&!G.ps.fold.s){if(isi('fold')<N.warga&&(G.wg+=dt)>N.wargaJeda){G.wg=0;const m=masukD('fold');orangBaru(acak()<.55?1:2,m[0],m[1]+acak()*2)}}
