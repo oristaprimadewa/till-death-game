@@ -1,7 +1,7 @@
 var TUTOR=(()=>{
 const ada=s=>{const a=arahan()[0];return a.includes(s)};
 const U=[
- ['urat','tab','VEINS','Open TAB. Drag from a dot under one card to a dot on top of another. Here, Water goes to the Hatchery.',()=>ada('pull Water')],
+ ['urat','tab','TAB: INSIDE YOUR BASE','Each card is an organ you grew. Veins carry fluids between them. No vein, no work. Drag from a dot under one card to a dot on top of another.',()=>ada('pull Water')],
  ['grub','grub','GRUB','The Hatchery turns Water into Grubs. A Grub crawls into a person and brings them to you.',()=>!G.ev.ap_slot&&grubSiap().length>0],
  ['slot','slot','SLOT','A person in a Slot gives you DNA, Brain, Blood and Seed. More stars, more fluid. Good Seed in the Womb makes more eggs at once.',()=>G.ev.slot1&&!G.ev.telur1],
  ['host','host','HOST','An egg hatches. The Grub crawls into the Host. A monster breaks out, and the person dies.',()=>ada('then HOST')],
